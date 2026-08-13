@@ -1,6 +1,12 @@
 {
-  "name": "VacancesKing - Vacances 2025-2026",
+  "name": "VacancesKing",
   "short_name": "VacancesKing",
+  "description": "Compte à rebours et calendrier des vacances scolaires, zones A, B et C.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#07070a",
+  "theme_color": "#07070a",
+  "lang": "fr",
   "icons": [
     {
       "src": "/icons/android-chrome-192x192.png",

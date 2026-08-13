@@ -1,22 +1,14 @@
-/*
-  Source: https://github.com/openstatusHQ/time-picker
-*/
-
-import { Input } from "@/components/ui/input";
-
-import { cn } from "@/lib/utils";
-import React from "react";
+import { useEffect, useMemo, useState, forwardRef } from "react";
 import {
   getArrowByType,
   getDateByType,
   setDateByType,
 } from "./time-picker-utils";
 
-const TimePickerInput = React.forwardRef(
+const TimePickerInput = forwardRef(
   (
     {
-      className,
-      type = "tel",
+      className = "",
       value,
       id,
       name,
@@ -32,61 +24,48 @@ const TimePickerInput = React.forwardRef(
     },
     ref
   ) => {
-    const [flag, setFlag] = React.useState(false);
-    const [prevIntKey, setPrevIntKey] = React.useState("0");
+    const [flag, setFlag] = useState(false);
+    const [prevIntKey, setPrevIntKey] = useState("0");
 
-    /**
-     * allow the user to enter the second digit within 2 seconds
-     * otherwise start again with entering first digit
-     */
-    React.useEffect(() => {
-      if (flag) {
-        const timer = setTimeout(() => {
-          setFlag(false);
-        }, 2000);
-
-        return () => clearTimeout(timer);
-      }
+    useEffect(() => {
+      if (!flag) return undefined;
+      const timer = setTimeout(() => setFlag(false), 2000);
+      return () => clearTimeout(timer);
     }, [flag]);
 
-    const calculatedValue = React.useMemo(() => {
-      return getDateByType(date, picker);
-    }, [date, picker]);
+    const calculatedValue = useMemo(
+      () => getDateByType(date, picker),
+      [date, picker]
+    );
 
     const calculateNewValue = (key) => {
-      /*
-       * If picker is '12hours' and the first digit is 0, then the second digit is automatically set to 1.
-       * The second entered digit will break the condition and the value will be set to 10-12.
-       */
       if (picker === "12hours") {
         if (flag && calculatedValue.slice(1, 2) === "1" && prevIntKey === "0")
           return "0" + key;
       }
-
       return !flag ? "0" + key : calculatedValue.slice(1, 2) + key;
     };
 
-    const handleKeyDown = (e) => {
-      if (e.key === "Tab") return;
-      if (e.key === "Escape") {
-        e.stopPropagation();
+    const handleKeyDown = (event) => {
+      if (event.key === "Tab") return;
+      if (event.key === "Escape") {
+        event.stopPropagation();
         ref?.current?.blur();
         return;
       }
-      e.preventDefault();
-      if (e.key === "ArrowRight") onRightFocus?.();
-      if (e.key === "ArrowLeft") onLeftFocus?.();
-      if (["ArrowUp", "ArrowDown"].includes(e.key)) {
-        const step = e.key === "ArrowUp" ? 1 : -1;
+      event.preventDefault();
+      if (event.key === "ArrowRight") onRightFocus?.();
+      if (event.key === "ArrowLeft") onLeftFocus?.();
+      if (["ArrowUp", "ArrowDown"].includes(event.key)) {
+        const step = event.key === "ArrowUp" ? 1 : -1;
         const newValue = getArrowByType(calculatedValue, step, picker);
         if (flag) setFlag(false);
         const tempDate = new Date(date);
         setDate(setDateByType(tempDate, newValue, picker, period));
       }
-      if (e.key >= "0" && e.key <= "9") {
-        if (picker === "12hours") setPrevIntKey(e.key);
-
-        const newValue = calculateNewValue(e.key);
+      if (event.key >= "0" && event.key <= "9") {
+        if (picker === "12hours") setPrevIntKey(event.key);
+        const newValue = calculateNewValue(event.key);
         if (flag) onRightFocus?.();
         setFlag((prev) => !prev);
         const tempDate = new Date(date);
@@ -95,24 +74,21 @@ const TimePickerInput = React.forwardRef(
     };
 
     return (
-      <Input
+      <input
         ref={ref}
         id={id || picker}
         name={name || picker}
-        className={cn(
-          "w-[48px] text-center font-mono text-base tabular-nums caret-transparent focus:bg-accent focus:text-accent-foreground [&::-webkit-inner-spin-button]:appearance-none",
-          className
-        )}
+        className={`mono h-9 w-11 border border-[#1a1610]/25 bg-transparent text-center text-sm tabular-nums caret-transparent focus:border-[#1a1610] focus:bg-[#1a1610] focus:text-[#efe6d4] focus:outline-none ${className}`}
         value={value || calculatedValue}
-        onChange={(e) => {
-          e.preventDefault();
-          onChange?.(e);
+        onChange={(event) => {
+          event.preventDefault();
+          onChange?.(event);
         }}
-        type={type}
+        type="tel"
         inputMode="decimal"
-        onKeyDown={(e) => {
-          onKeyDown?.(e);
-          handleKeyDown(e);
+        onKeyDown={(event) => {
+          onKeyDown?.(event);
+          handleKeyDown(event);
         }}
         {...props}
       />

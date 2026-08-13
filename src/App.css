@@ -1,21 +1,199 @@
 html,
 body,
 * {
-  scrollbar-width: none; /* Firefox */
-  -ms-overflow-style: none; /* IE et ancien Edge */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 
 html::-webkit-scrollbar,
 body::-webkit-scrollbar,
 *::-webkit-scrollbar {
-  display: none; /* Chrome, Safari, Edge Chromium */
+  display: none;
 }
 
-@keyframes shimmer {
-  0% {
-    transform: translateX(-100%);
+.poster {
+  min-height: 100svh;
+  background: var(--vk-bg);
+  color: var(--vk-fg);
+  transition:
+    background-color 700ms ease,
+    color 700ms ease;
+}
+
+.display {
+  font-family: Syne, ui-sans-serif, sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.055em;
+  line-height: 0.82;
+}
+
+.mono {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+.hero-num-wrap {
+  container-type: inline-size;
+  width: 100%;
+}
+
+.hero-num {
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(2.15rem, 15.6cqi, 10rem);
+  line-height: 0.92;
+  letter-spacing: -0.06em;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.tick {
+  animation: tick 220ms ease-out;
+}
+
+@keyframes tick {
+  from {
+    opacity: 0.35;
+    transform: translateY(0.12em);
   }
-  100% {
-    transform: translateX(100%);
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.rail {
+  position: relative;
+  height: 2px;
+  width: 100%;
+  background: color-mix(in oklab, var(--vk-fg) 18%, transparent);
+}
+
+.rail-fill {
+  height: 100%;
+  background: var(--vk-rule);
+  transition: width 900ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rail-needle {
+  position: absolute;
+  top: 50%;
+  width: 1px;
+  height: 14px;
+  background: var(--vk-fg);
+  transform: translate(-50%, -50%);
+  transition: left 900ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.linkish {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+
+.linkish:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.spine {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0;
+}
+
+.spine-item {
+  position: relative;
+  min-width: 0;
+  padding-top: 14px;
+}
+
+.spine-item::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: color-mix(in oklab, var(--vk-fg) 28%, transparent);
+}
+
+.spine-item::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: 0;
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--vk-fg);
+  background: var(--vk-bg);
+}
+
+.spine-item[data-state="current"]::after,
+.spine-item[data-state="active"]::after {
+  background: var(--vk-fg);
+}
+
+.spine-item[data-state="past"] {
+  opacity: 0.38;
+}
+
+@media (max-width: 700px) {
+  .spine {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    gap: 1.25rem;
+    padding-top: 5px;
+    padding-bottom: 0.25rem;
+  }
+
+  .spine-item {
+    flex: 0 0 auto;
+    width: 7.5rem;
+    scroll-snap-align: start;
+  }
+
+  .spine-item:not(:last-child)::before {
+    right: -1.25rem;
+  }
+}
+
+.paper-cal-nav {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  color: #1a1610;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.paper-cal-nav:hover {
+  background: #1a1610;
+  color: #efe6d4;
+}
+
+.paper-cal .rdp-selected .rdp-day_button,
+.paper-cal [data-selected="true"] button {
+  background: #1a1610;
+  color: #efe6d4;
+}
+
+.paper-cal [data-today="true"] button {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .poster,
+  .rail-fill,
+  .rail-needle,
+  .tick {
+    transition: none !important;
+    animation: none !important;
   }
 }

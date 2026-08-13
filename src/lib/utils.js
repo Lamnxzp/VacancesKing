@@ -33,3 +33,15 @@ export function truncateToDecimals(num, decimals) {
   const factor = Math.pow(10, decimals);
   return (Math.trunc(num * factor) / factor).toFixed(decimals);
 }
+
+export function loadSettings() {
+  try {
+    return JSON.parse(localStorage.getItem("settings") || "{}");
+  } catch {
+    return {};
+  }
+}
+
+export function saveSettings(settings) {
+  localStorage.setItem("settings", JSON.stringify(settings));
+}

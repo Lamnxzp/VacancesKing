@@ -1,18 +1,28 @@
-import * as React from "react";
-import { Label } from "@/components/ui/label";
+import { useRef } from "react";
 import { TimePickerInput } from "./time-picker-input";
 
+function Field({ id, label, children }) {
+  return (
+    <div className="flex flex-col gap-1">
+      <label
+        htmlFor={id}
+        className="mono text-[10px] tracking-[0.16em] uppercase text-[#1a1610]/45"
+      >
+        {label}
+      </label>
+      {children}
+    </div>
+  );
+}
+
 export function TimePicker({ date, setDate }) {
-  const minuteRef = React.useRef(null);
-  const hourRef = React.useRef(null);
-  const secondRef = React.useRef(null);
+  const minuteRef = useRef(null);
+  const hourRef = useRef(null);
+  const secondRef = useRef(null);
 
   return (
     <div className="flex items-end gap-2">
-      <div className="grid gap-1 text-center">
-        <Label htmlFor="hours" className="text-white/60 text-sm">
-          Heures
-        </Label>
+      <Field id="hours" label="h">
         <TimePickerInput
           picker="hours"
           date={date}
@@ -20,11 +30,8 @@ export function TimePicker({ date, setDate }) {
           ref={hourRef}
           onRightFocus={() => minuteRef.current?.focus()}
         />
-      </div>
-      <div className="grid gap-1 text-center">
-        <Label htmlFor="minutes" className="text-white/60 text-sm">
-          Minutes
-        </Label>
+      </Field>
+      <Field id="minutes" label="min">
         <TimePickerInput
           picker="minutes"
           date={date}
@@ -33,11 +40,8 @@ export function TimePicker({ date, setDate }) {
           onLeftFocus={() => hourRef.current?.focus()}
           onRightFocus={() => secondRef.current?.focus()}
         />
-      </div>
-      <div className="grid gap-1 text-center">
-        <Label htmlFor="seconds" className="text-white/60 text-sm">
-          Secondes
-        </Label>
+      </Field>
+      <Field id="seconds" label="s">
         <TimePickerInput
           picker="seconds"
           date={date}
@@ -45,7 +49,7 @@ export function TimePicker({ date, setDate }) {
           ref={secondRef}
           onLeftFocus={() => minuteRef.current?.focus()}
         />
-      </div>
+      </Field>
     </div>
   );
 }
