@@ -6,9 +6,13 @@ export const DEFAULT_SETTINGS = {
   vacationOverrides: {},
   roundingMethod: "round",
   effects: true,
+  appearance: "dark",
   countdownMode: "detailed",
   showTimeline: true,
   showZoneCompare: true,
+  schoolWeekdays: [1, 2, 3, 4, 5],
+  departureTime: "official",
+  saturdayEndTime: "12:00",
 };
 
 export function useSettings() {
@@ -16,7 +20,7 @@ export function useSettings() {
     ...DEFAULT_SETTINGS,
     ...loadSettings(),
   }));
-  const [needsZoneSetup, setNeedsZoneSetup] = useState(
+  const [needsOnboarding, setNeedsOnboarding] = useState(
     () => !Object.hasOwn(loadSettings(), "zone")
   );
 
@@ -26,8 +30,8 @@ export function useSettings() {
       saveSettings(next);
       return next;
     });
-    if (key === "zone") setNeedsZoneSetup(false);
+    if (key === "zone") setNeedsOnboarding(false);
   }, []);
 
-  return { settings, updateSetting, setSettings, needsZoneSetup };
+  return { settings, updateSetting, setSettings, needsOnboarding };
 }

@@ -78,7 +78,7 @@ const TimePickerInput = forwardRef(
         ref={ref}
         id={id || picker}
         name={name || picker}
-        className={`mono h-9 w-11 border border-[#1a1610]/25 bg-transparent text-center text-sm tabular-nums caret-transparent focus:border-[#1a1610] focus:bg-[#1a1610] focus:text-[#efe6d4] focus:outline-none ${className}`}
+        className={`vk-mono h-8.5 w-10 rounded-xl border border-[var(--vk-glass-border-strong)] bg-transparent text-center text-xs text-[var(--vk-fg)] tabular-nums caret-transparent focus:border-[var(--vk-fg)] focus:bg-[var(--vk-fg)] focus:text-[var(--vk-bg)] focus:outline-none ${className}`}
         value={value || calculatedValue}
         onChange={(event) => {
           event.preventDefault();

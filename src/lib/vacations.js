@@ -11,72 +11,137 @@ export const ZONE_ACADEMIES = {
 export const VACATION_THEMES = {
   "Vacances de la Toussaint": {
     emoji: "🍁",
-    scheme: "dark",
-    bg: "#1b0d07",
-    fg: "#f4e2c8",
-    muted: "#c49a72",
-    accent: "#ff6b1a",
-    rule: "#f4e2c8",
+    accentLight: "#9a4a24",
+    accentDark: "#d49a79",
+    shaderDark: [
+      [0.05, 0.03, 0.03],
+      [0.85, 0.34, 0.12],
+      [0.45, 0.14, 0.18],
+    ],
+    shaderLight: [
+      [0.97, 0.95, 0.93],
+      [0.95, 0.62, 0.42],
+      [0.92, 0.78, 0.68],
+    ],
+    confetti: ["#d95d1e", "#ff8642", "#ffd1b3"],
   },
   "Vacances de Noël": {
     emoji: "🎄",
-    scheme: "dark",
-    bg: "#0d1a12",
-    fg: "#f0ebe3",
-    muted: "#8eae96",
-    accent: "#dc3b3b",
-    rule: "#dc3b3b",
+    accentLight: "#2c4c3e",
+    accentDark: "#c9d4ce",
+    shaderDark: [
+      [0.02, 0.05, 0.04],
+      [0.12, 0.65, 0.44],
+      [0.62, 0.14, 0.22],
+    ],
+    shaderLight: [
+      [0.95, 0.97, 0.96],
+      [0.45, 0.85, 0.68],
+      [0.92, 0.65, 0.68],
+    ],
+    confetti: ["#168055", "#3ee09c", "#ff5c6c"],
   },
   "Vacances d'Hiver": {
-    emoji: "❄",
-    scheme: "light",
-    bg: "#d5e4ef",
-    fg: "#10202c",
-    muted: "#4a6578",
-    accent: "#155a86",
-    rule: "#10202c",
+    emoji: "❄️",
+    accentLight: "#2d4f7c",
+    accentDark: "#a8c2e0",
+    shaderDark: [
+      [0.02, 0.04, 0.08],
+      [0.18, 0.48, 0.95],
+      [0.42, 0.78, 0.98],
+    ],
+    shaderLight: [
+      [0.95, 0.97, 0.99],
+      [0.55, 0.76, 0.98],
+      [0.74, 0.88, 0.99],
+    ],
+    confetti: ["#2563eb", "#60a5fa", "#dbeafe"],
   },
   "Vacances de Printemps": {
-    emoji: "❀",
-    scheme: "light",
-    bg: "#f0d5df",
-    fg: "#2a101c",
-    muted: "#8a5468",
-    accent: "#b82d68",
-    rule: "#2a101c",
+    emoji: "🌸",
+    accentLight: "#8a3e58",
+    accentDark: "#dfb1c1",
+    shaderDark: [
+      [0.06, 0.03, 0.06],
+      [0.86, 0.26, 0.52],
+      [0.52, 0.22, 0.75],
+    ],
+    shaderLight: [
+      [0.98, 0.95, 0.97],
+      [0.96, 0.62, 0.76],
+      [0.84, 0.72, 0.96],
+    ],
+    confetti: ["#d13870", "#ff74a8", "#fbcfe8"],
   },
   "Pont de l'Ascension": {
-    emoji: "↑",
-    scheme: "dark",
-    bg: "#121628",
-    fg: "#e4e8f6",
-    muted: "#8b93b5",
-    accent: "#8aa4ff",
-    rule: "#e4e8f6",
+    emoji: "✨",
+    accentLight: "#3e4278",
+    accentDark: "#b5b8e3",
+    shaderDark: [
+      [0.03, 0.03, 0.08],
+      [0.34, 0.32, 0.95],
+      [0.18, 0.68, 0.88],
+    ],
+    shaderLight: [
+      [0.95, 0.96, 0.99],
+      [0.64, 0.66, 0.98],
+      [0.62, 0.86, 0.96],
+    ],
+    confetti: ["#4f46e5", "#8b85ff", "#c7d2fe"],
   },
   "Vacances d'Été": {
-    emoji: "☀",
-    scheme: "light",
-    bg: "#efb931",
-    fg: "#161000",
-    muted: "#5c4810",
-    accent: "#161000",
-    rule: "#161000",
+    emoji: "☀️",
+    accentLight: "#8c621c",
+    accentDark: "#e0c28b",
+    shaderDark: [
+      [0.06, 0.04, 0.02],
+      [0.95, 0.58, 0.14],
+      [0.88, 0.28, 0.34],
+    ],
+    shaderLight: [
+      [0.99, 0.97, 0.93],
+      [0.98, 0.76, 0.36],
+      [0.96, 0.62, 0.52],
+    ],
+    confetti: ["#d4820a", "#ffbe42", "#fde68a"],
   },
 };
 
 export const DEFAULT_THEME = {
   emoji: "·",
-  scheme: "dark",
-  bg: "#111110",
-  fg: "#ebe6dc",
-  muted: "#8a857a",
-  accent: "#ebe6dc",
-  rule: "#ebe6dc",
+  accentLight: "#18181b",
+  accentDark: "#f4f4f5",
+  shaderDark: [
+    [0.03, 0.03, 0.04],
+    [0.28, 0.32, 0.42],
+    [0.52, 0.24, 0.34],
+  ],
+  shaderLight: [
+    [0.96, 0.96, 0.97],
+    [0.72, 0.76, 0.86],
+    [0.88, 0.76, 0.8],
+  ],
+  confetti: ["#f4f4f5", "#a1a1aa", "#52525b"],
 };
 
 export function getVacationTheme(name) {
   return VACATION_THEMES[name] || DEFAULT_THEME;
+}
+
+export function findZonesMatchingQuery(query) {
+  const normalized = String(query || "")
+    .trim()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+  if (!normalized) return [];
+  return ZONES.filter((zone) => {
+    const hay = ZONE_ACADEMIES[zone]
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "");
+    return hay.includes(normalized) || `zone ${zone.toLowerCase()}`.includes(normalized);
+  });
 }
 
 const CALENDAR_BASE =
@@ -185,6 +250,122 @@ export async function fetchSchoolCalendar(schoolYear = getSchoolYear()) {
   }
 
   return calendar;
+}
+
+export const DEFAULT_SCHOOL_WEEKDAYS = [1, 2, 3, 4, 5];
+
+function parseTimeString(value, fallbackHour = 0, fallbackMinute = 0) {
+  const match = String(value || "").match(/^(\d{1,2}):(\d{2})$/);
+  if (!match) return { hour: fallbackHour, minute: fallbackMinute };
+  return {
+    hour: Math.min(23, Math.max(0, Number(match[1]))),
+    minute: Math.min(59, Math.max(0, Number(match[2]))),
+  };
+}
+
+// Anonymous Gregorian algorithm for Easter Sunday
+function getEasterDate(year) {
+  const a = year % 19;
+  const b = Math.floor(year / 100);
+  const c = year % 100;
+  const d = Math.floor(b / 4);
+  const e = b % 4;
+  const f = Math.floor((b + 8) / 25);
+  const g = Math.floor((b - f + 1) / 3);
+  const h = (19 * a + b - d - g + 15) % 30;
+  const i = Math.floor(c / 4);
+  const k = c % 4;
+  const l = (32 + 2 * e + 2 * i - h - k) % 7;
+  const m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const month = Math.floor((h + l - 7 * m + 114) / 31) - 1;
+  const day = ((h + l - 7 * m + 114) % 31) + 1;
+  return new Date(year, month, day);
+}
+
+const holidayCache = new Map();
+
+function dayKey(date) {
+  return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+}
+
+export function getFrenchPublicHolidays(year) {
+  if (holidayCache.has(year)) return holidayCache.get(year);
+
+  const easter = getEasterDate(year);
+  const addDays = (base, days) => {
+    const d = new Date(base);
+    d.setDate(d.getDate() + days);
+    return d;
+  };
+
+  const map = new Map([
+    [dayKey(new Date(year, 0, 1)), "Jour de l'An"],
+    [dayKey(addDays(easter, 1)), "Lundi de Pâques"],
+    [dayKey(new Date(year, 4, 1)), "Fête du Travail"],
+    [dayKey(new Date(year, 4, 8)), "Victoire 1945"],
+    [dayKey(addDays(easter, 39)), "Ascension"],
+    [dayKey(addDays(easter, 50)), "Lundi de Pentecôte"],
+    [dayKey(new Date(year, 6, 14)), "Fête nationale"],
+    [dayKey(new Date(year, 7, 15)), "Assomption"],
+    [dayKey(new Date(year, 10, 1)), "Toussaint"],
+    [dayKey(new Date(year, 10, 11)), "Armistice"],
+    [dayKey(new Date(year, 11, 25)), "Noël"],
+  ]);
+
+  holidayCache.set(year, map);
+  return map;
+}
+
+export function getHolidayName(date) {
+  if (!date) return null;
+  return getFrenchPublicHolidays(date.getFullYear()).get(dayKey(date)) || null;
+}
+
+export function applySchedule(vacations, settings = {}) {
+  const schoolWeekdays =
+    Array.isArray(settings.schoolWeekdays) && settings.schoolWeekdays.length > 0
+      ? settings.schoolWeekdays
+      : DEFAULT_SCHOOL_WEEKDAYS;
+  const hasSaturday = schoolWeekdays.includes(6);
+  const saturdayEndTime = settings.saturdayEndTime || "12:00";
+  const departureTime = settings.departureTime || "official";
+
+  return vacations.map((vacation) => {
+    const start = new Date(vacation.start);
+    const end = new Date(vacation.end);
+
+    // Official French school vacations (except Ascension bridge which starts Thursday)
+    // start on Saturday at 00:00 local time.
+    const isSaturdayStart = start.getDay() === 6;
+
+    if (isSaturdayStart) {
+      if (hasSaturday) {
+        const { hour, minute } = parseTimeString(saturdayEndTime, 12, 0);
+        start.setHours(hour, minute, 0, 0);
+      } else if (departureTime !== "official") {
+        // Walk back from Saturday to the last school day before break (usually Friday)
+        const lastSchoolDay = new Date(start);
+        for (let step = 1; step <= 6; step += 1) {
+          lastSchoolDay.setDate(lastSchoolDay.getDate() - 1);
+          if (
+            schoolWeekdays.includes(lastSchoolDay.getDay()) &&
+            !getHolidayName(lastSchoolDay)
+          ) {
+            const { hour, minute } = parseTimeString(departureTime, 17, 0);
+            lastSchoolDay.setHours(hour, minute, 0, 0);
+            start.setTime(lastSchoolDay.getTime());
+            break;
+          }
+        }
+      }
+    }
+
+    return {
+      ...vacation,
+      start,
+      end,
+    };
+  });
 }
 
 export function applyOverrides(vacations, overrides = {}) {
@@ -307,19 +488,64 @@ export function formatTime(date) {
   }).format(date);
 }
 
-export function countWeekdays(from, to) {
+export function countSchoolDays(
+  from,
+  to,
+  schoolWeekdays = DEFAULT_SCHOOL_WEEKDAYS
+) {
   if (!from || !to) return 0;
-  const cursor = new Date(from);
-  cursor.setHours(0, 0, 0, 0);
-  const end = new Date(to);
-  end.setHours(0, 0, 0, 0);
+  const fromDate = new Date(from);
+  const toDate = new Date(to);
+  if (fromDate >= toDate) return 0;
+
+  const activeDays =
+    Array.isArray(schoolWeekdays) && schoolWeekdays.length > 0
+      ? schoolWeekdays
+      : DEFAULT_SCHOOL_WEEKDAYS;
+
+  const startDay = new Date(fromDate);
+  startDay.setHours(0, 0, 0, 0);
+  const endDay = new Date(toDate);
+  endDay.setHours(0, 0, 0, 0);
+
+  const isSameDay = startDay.getTime() === endDay.getTime();
+  const isSchoolDay = (d) =>
+    activeDays.includes(d.getDay()) && !getHolidayName(d);
+
+  if (isSameDay) {
+    return isSchoolDay(startDay) ? 1 : 0;
+  }
+
   let count = 0;
-  while (cursor < end) {
-    const day = cursor.getDay();
-    if (day !== 0 && day !== 6) count += 1;
+
+  // Today: count it if it's a school day and classes aren't already over
+  // (18:00 Mon-Fri, 13:00 Sat)
+  const cutoffHour = fromDate.getDay() === 6 ? 13 : 18;
+  if (isSchoolDay(startDay) && fromDate.getHours() < cutoffHour) {
+    count += 1;
+  }
+
+  // Full days strictly between today and the vacation start day
+  const cursor = new Date(startDay);
+  cursor.setDate(cursor.getDate() + 1);
+  while (cursor < endDay) {
+    if (isSchoolDay(cursor)) count += 1;
     cursor.setDate(cursor.getDate() + 1);
   }
+
+  // Vacation start day itself: if vacation begins during/after class hours (not 00:00),
+  // students still attend class that day (e.g. Saturday morning 12:00 or Friday 17:00)
+  const startsAfterMidnight =
+    toDate.getHours() > 0 || toDate.getMinutes() > 0;
+  if (startsAfterMidnight && isSchoolDay(endDay)) {
+    count += 1;
+  }
+
   return count;
+}
+
+export function countWeekdays(from, to) {
+  return countSchoolDays(from, to, DEFAULT_SCHOOL_WEEKDAYS);
 }
 
 export function countNights(from, to) {

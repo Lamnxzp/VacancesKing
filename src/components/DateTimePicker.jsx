@@ -48,20 +48,20 @@ export function DateTimePicker({
   };
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-2">
       {label && (
-        <p className="mono text-[11px] tracking-[0.18em] uppercase text-[#1a1610]/50">
+        <p className="vk-mono text-[10px] tracking-[0.18em] uppercase text-[var(--vk-muted)]">
           {label}
         </p>
       )}
-      <div className="flex flex-wrap items-end gap-3">
+      <div className="flex flex-wrap items-end gap-2.5">
         <Popover>
-          <PopoverButton className="mono border border-[#1a1610]/25 bg-transparent px-3 py-2 text-left text-sm text-[#1a1610] hover:border-[#1a1610] focus:outline-none data-open:border-[#1a1610] data-open:bg-[#1a1610] data-open:text-[#efe6d4]">
+          <PopoverButton className="vk-mono cursor-pointer rounded-xl border border-[var(--vk-glass-border-strong)] bg-transparent px-3 py-2 text-left text-xs text-[var(--vk-fg)] transition-colors hover:border-[var(--vk-fg)] focus:outline-none data-open:bg-[var(--vk-fg)] data-open:text-[var(--vk-bg)]">
             {formatTrigger(date)}
           </PopoverButton>
           <PopoverPanel
             anchor="bottom start"
-            className="z-[70] mt-1 border border-[#1a1610] bg-[#efe6d4] p-3 text-[#1a1610] shadow-none"
+            className="vk-dock z-[70] mt-1.5 rounded-2xl p-3 text-[var(--vk-fg)]"
           >
             {({ close }) => (
               <DayPicker
@@ -76,24 +76,23 @@ export function DateTimePicker({
                 startMonth={startMonth}
                 endMonth={endMonth}
                 captionLayout="label"
-                className="paper-cal"
+                className="vk-cal"
                 classNames={{
                   months: "relative",
                   month: "flex flex-col gap-3",
                   month_caption: "flex h-8 items-center justify-center px-8",
-                  caption_label: "display text-[1.05rem] lowercase",
+                  caption_label: "text-sm font-semibold capitalize",
                   nav: "absolute inset-x-0 top-0 flex items-center justify-between",
-                  button_previous: "paper-cal-nav",
-                  button_next: "paper-cal-nav",
+                  button_previous: "vk-cal-nav",
+                  button_next: "vk-cal-nav",
                   weekdays: "flex",
                   weekday:
-                    "mono w-8 text-center text-[10px] tracking-[0.12em] uppercase text-[#1a1610]/40",
+                    "vk-mono w-8 text-center text-[10px] uppercase text-[var(--vk-muted)]",
                   week: "flex",
                   day: "size-8",
                   day_button:
-                    "mono size-8 text-sm hover:bg-[#1a1610] hover:text-[#efe6d4] focus:outline-none",
-                  selected:
-                    "bg-[#1a1610] text-[#efe6d4] hover:bg-[#1a1610] hover:text-[#efe6d4]",
+                    "vk-mono size-8 cursor-pointer rounded-lg text-xs hover:bg-[var(--vk-glass-hover)] focus:outline-none",
+                  selected: "rounded-lg bg-[var(--vk-fg)] text-[var(--vk-bg)]",
                   outside: "opacity-30",
                   disabled: "opacity-20",
                   hidden: "invisible",

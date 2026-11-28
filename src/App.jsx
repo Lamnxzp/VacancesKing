@@ -19,37 +19,93 @@ import { useVacationData } from "@/hooks/useVacationData.js";
 import { useZoneGuess } from "@/hooks/useZoneGuess.js";
 import Header from "@/components/Header.jsx";
 import HeroCard from "@/components/HeroCard.jsx";
+import Onboarding from "@/components/Onboarding.jsx";
 import SettingsDialog from "@/components/SettingsDialog.jsx";
+import ShaderCanvas from "@/components/ShaderCanvas.jsx";
 import ShareBar from "@/components/ShareBar.jsx";
-import StatsGrid from "@/components/StatsGrid.jsx";
 import YearTimeline from "@/components/YearTimeline.jsx";
 import ZoneCompare from "@/components/ZoneCompare.jsx";
-import ZoneSetup from "@/components/ZoneSetup.jsx";
+
+function useResolvedTheme(appearance) {
+  const [systemDark, setSystemDark] = useState(() =>
+    typeof window !== "undefined"
+      ? window.matchMedia("(prefers-color-scheme: dark)").matches
+      : true
+  );
+
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const onChange = (event) => setSystemDark(event.matches);
+    media.addEventListener("change", onChange);
+    return () => media.removeEventListener("change", onChange);
+  }, []);
+
+  if (appearance === "dark") return "dark";
+  if (appearance === "light") return "light";
+  return systemDark ? "dark" : "light";
+}
 
 function App() {
-  const { settings, updateSetting, needsZoneSetup } = useSettings();
-  const { guess, status: guessStatus } = useZoneGuess(needsZoneSetup);
+  const { settings, updateSetting, needsOnboarding } = useSettings();
+  const { guess, status: guessStatus } = useZoneGuess(needsOnboarding);
   const { calendar, vacations, isLoading, error, schoolYear, reload } =
     useVacationData(settings);
   const now = useNow();
-  const vacation = useMemo(
+  const resolvedTheme = useResolvedTheme(settings.appearance);
+
+  const activeVacation = useMemo(
     () => pickActiveVacation(vacations, now),
     [vacations, now]
   );
+
+  const [activeView, setActiveView] = useState("now");
+  const [inspectedName, setInspectedName] = useState(null);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [zen, setZen] = useState(false);
   const celebrated = useRef(false);
 
-  const theme = useMemo(() => {
-    if (needsZoneSetup) return DEFAULT_THEME;
-    const seasonal = getVacationTheme(vacation?.name);
-    return settings.effects
-      ? seasonal
-      : { ...DEFAULT_THEME, emoji: seasonal.emoji };
-  }, [needsZoneSetup, vacation, settings.effects]);
+  const currentView =
+    (activeView === "year" && !settings.showTimeline) ||
+    (activeView === "zones" && !settings.showZoneCompare)
+      ? "now"
+      : activeView;
+
+  const displayedVacation = useMemo(() => {
+    if (!inspectedName) return activeVacation;
+    const found = vacations.find((item) => item.name === inspectedName);
+    if (!found) return activeVacation;
+    const current = now >= found.start && now < found.end;
+    return { ...found, current };
+  }, [inspectedName, vacations, activeVacation, now]);
+
+  const isPreview = Boolean(
+    inspectedName &&
+      activeVacation &&
+      displayedVacation &&
+      displayedVacation.name !== activeVacation.name
+  );
+
+  const seasonal = useMemo(
+    () =>
+      needsOnboarding
+        ? DEFAULT_THEME
+        : getVacationTheme(displayedVacation?.name),
+    [needsOnboarding, displayedVacation?.name]
+  );
+
+  const accentColor = useMemo(() => {
+    const theme = settings.effects ? seasonal : DEFAULT_THEME;
+    return resolvedTheme === "dark" ? theme.accentDark : theme.accentLight;
+  }, [settings.effects, seasonal, resolvedTheme]);
+
+  const shaderPalette = useMemo(() => {
+    const theme = settings.effects ? seasonal : DEFAULT_THEME;
+    return resolvedTheme === "dark" ? theme.shaderDark : theme.shaderLight;
+  }, [settings.effects, seasonal, resolvedTheme]);
 
   const { progress, remainingMs } = useMemo(
-    () => computeProgress(vacation, now),
-    [vacation, now]
+    () => computeProgress(displayedVacation, now),
+    [displayedVacation, now]
   );
   const timeParts = useMemo(() => splitDuration(remainingMs), [remainingMs]);
   const compactLabel = useMemo(
@@ -62,25 +118,88 @@ function App() {
   );
 
   useEffect(() => {
-    if (!vacation) {
+    document.documentElement.dataset.theme = resolvedTheme;
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      meta.setAttribute(
+        "content",
+        resolvedTheme === "dark" ? "#070709" : "#f5f5f7"
+      );
+    }
+  }, [resolvedTheme]);
+
+  useEffect(() => {
+    if (!activeVacation) {
       document.title = "VacancesKing";
       return;
     }
-    const label = vacation.current
-      ? `En vacances · ${compactLabel}`
-      : `${compactLabel} · ${shortVacationName(vacation.name)}`;
+    const activeRemaining = computeProgress(activeVacation, now).remainingMs;
+    const activeCompact = formatCompactDuration(
+      activeRemaining,
+      settings.roundingMethod
+    );
+    const label = activeVacation.current
+      ? `En vacances · ${activeCompact}`
+      : `${activeCompact} · ${shortVacationName(activeVacation.name)}`;
     document.title = `${label} | VacancesKing`;
-  }, [vacation, compactLabel]);
+  }, [activeVacation, now, settings.roundingMethod]);
 
   useEffect(() => {
-    const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", theme.bg);
-  }, [theme.bg]);
+    const onKeyDown = (event) => {
+      if (isSettingsOpen || needsOnboarding) return;
+      const tag = event.target?.tagName;
+      if (
+        tag === "INPUT" ||
+        tag === "TEXTAREA" ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.altKey
+      ) {
+        return;
+      }
+
+      const key = event.key.toLowerCase();
+      if (key === "1") setActiveView("now");
+      else if (key === "2" && settings.showTimeline) setActiveView("year");
+      else if (key === "3" && settings.showZoneCompare) setActiveView("zones");
+      else if (key === "a") {
+        updateSetting("zone", "A");
+        setInspectedName(null);
+      } else if (key === "b") {
+        updateSetting("zone", "B");
+        setInspectedName(null);
+      } else if (key === "c") {
+        updateSetting("zone", "C");
+        setInspectedName(null);
+      } else if (key === "d") {
+        updateSetting("appearance", resolvedTheme === "dark" ? "light" : "dark");
+      } else if (key === "f") {
+        setZen((v) => !v);
+      } else if (key === "s") {
+        setIsSettingsOpen(true);
+      } else if (key === "escape") {
+        if (zen) setZen(false);
+        else if (inspectedName) setInspectedName(null);
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [
+    isSettingsOpen,
+    needsOnboarding,
+    settings.showTimeline,
+    settings.showZoneCompare,
+    resolvedTheme,
+    zen,
+    inspectedName,
+    updateSetting,
+  ]);
 
   useEffect(() => {
     if (
-      needsZoneSetup ||
-      !vacation?.current ||
+      needsOnboarding ||
+      !activeVacation?.current ||
       !settings.effects ||
       celebrated.current ||
       window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -88,147 +207,180 @@ function App() {
       return undefined;
     }
     celebrated.current = true;
-    return burstConfetti([theme.accent, theme.fg, theme.bg]);
-  }, [
-    needsZoneSetup,
-    vacation?.current,
-    settings.effects,
-    theme.accent,
-    theme.fg,
-    theme.bg,
-  ]);
+    return burstConfetti(seasonal.confetti || DEFAULT_THEME.confetti);
+  }, [needsOnboarding, activeVacation?.current, settings.effects, seasonal]);
 
-  const themeVars = {
-    "--vk-bg": theme.bg,
-    "--vk-fg": theme.fg,
-    "--vk-muted": theme.muted,
-    "--vk-accent": theme.accent,
-    "--vk-rule": theme.rule,
+  const handleSelectZone = (zone) => {
+    updateSetting("zone", zone);
+    setInspectedName(null);
+  };
+
+  const handleToggleTheme = () => {
+    updateSetting("appearance", resolvedTheme === "dark" ? "light" : "dark");
+  };
+
+  const handleInspectFromYear = (name) => {
+    if (activeVacation && name === activeVacation.name) {
+      setInspectedName(null);
+    } else {
+      setInspectedName(name);
+    }
+    setActiveView("now");
+  };
+
+  const handleCompleteSetup = ({
+    zone,
+    schoolWeekdays,
+    departureTime,
+    saturdayEndTime,
+  }) => {
+    updateSetting("schoolWeekdays", schoolWeekdays);
+    updateSetting("departureTime", departureTime);
+    updateSetting("saturdayEndTime", saturdayEndTime);
+    updateSetting("zone", zone);
+    setInspectedName(null);
   };
 
   const renderMain = () => {
-    if (needsZoneSetup) {
+    if (needsOnboarding) {
       return (
-        <ZoneSetup
+        <Onboarding
           guess={guess}
           status={guessStatus}
-          onPick={(zone) => updateSetting("zone", zone)}
+          onComplete={handleCompleteSetup}
         />
       );
     }
 
     if (isLoading) {
       return (
-        <p className="mono text-sm tracking-[0.2em] uppercase text-[var(--vk-muted)]">
-          chargement
+        <p className="vk-mono text-center text-xs tracking-[0.22em] uppercase text-[var(--vk-muted)]">
+          chargement…
         </p>
       );
     }
 
     if (error) {
       return (
-        <div>
-          <p className="display text-[2.4rem]">calendrier indisponible</p>
-          <p className="mono mt-4 max-w-md text-sm text-[var(--vk-muted)]">
+        <div className="vk-glass mx-auto max-w-md rounded-3xl p-8 text-center">
+          <h1 className="text-2xl font-semibold text-[var(--vk-fg)]">
+            Calendrier indisponible
+          </h1>
+          <p className="mt-2 text-xs leading-relaxed text-[var(--vk-muted)]">
             {error}
           </p>
           <button
             type="button"
             onClick={reload}
-            className="linkish mono mt-6 text-sm"
+            className="mt-6 cursor-pointer rounded-full bg-[var(--vk-fg)] px-4 py-2 text-xs font-medium text-[var(--vk-bg)] transition-opacity hover:opacity-85"
           >
-            réessayer
+            Réessayer
           </button>
         </div>
       );
     }
 
-    if (!vacation) {
+    if (!displayedVacation) {
       return (
-        <div>
-          <p className="display text-[clamp(2.4rem,8vw,5rem)]">
-            année terminée
-          </p>
-          <p className="mono mt-4 max-w-md text-sm text-[var(--vk-muted)]">
-            Plus de vacances prévues pour {schoolYear}.
+        <div className="text-center">
+          <h1 className="text-4xl font-semibold text-[var(--vk-fg)] sm:text-5xl">
+            Année terminée
+          </h1>
+          <p className="vk-mono mt-3 text-xs text-[var(--vk-muted)]">
+            Plus aucune période de vacances prévue pour {schoolYear}.
           </p>
         </div>
       );
     }
 
+    if (currentView === "year") {
+      return (
+        <YearTimeline
+          vacations={vacations}
+          activeName={activeVacation?.name}
+          selectedName={displayedVacation.name}
+          onSelect={handleInspectFromYear}
+          schoolYear={schoolYear}
+          now={now}
+        />
+      );
+    }
+
+    if (currentView === "zones") {
+      return (
+        <ZoneCompare
+          calendar={calendar}
+          currentZone={settings.zone}
+          onSelectZone={handleSelectZone}
+          schoolYear={schoolYear}
+          now={now}
+        />
+      );
+    }
+
     return (
       <HeroCard
-        vacation={vacation}
+        vacation={displayedVacation}
+        vacations={vacations}
         progress={progress}
         remainingMs={remainingMs}
         timeParts={timeParts}
         compactLabel={compactLabel}
         countdownMode={settings.countdownMode}
+        yearProgress={yearProgress}
+        roundingMethod={settings.roundingMethod}
+        schoolWeekdays={settings.schoolWeekdays}
+        isPreview={isPreview}
+        onResetPreview={() => setInspectedName(null)}
+        now={now}
+        zen={zen}
       />
     );
   };
 
   return (
     <main
-      className="poster"
-      style={{ ...themeVars, colorScheme: theme.scheme }}
-      data-scheme={theme.scheme}
+      className="vk-stage"
+      data-theme={resolvedTheme}
+      style={{ "--vk-accent": accentColor, colorScheme: resolvedTheme }}
     >
-      <div className="mx-auto flex min-h-svh w-full max-w-5xl flex-col px-5 py-6 sm:px-8 sm:py-8">
+      <ShaderCanvas
+        palette={shaderPalette}
+        progress={progress}
+        isLight={resolvedTheme === "light"}
+        enabled={settings.effects}
+      />
+
+      <div className="relative z-10 mx-auto flex min-h-svh w-full max-w-5xl flex-col px-5 py-6 sm:px-8 sm:py-8">
         <Header
           schoolYear={schoolYear}
-          onOpenSettings={
-            needsZoneSetup ? undefined : () => setIsSettingsOpen(true)
-          }
+          zone={settings.zone}
+          onSelectZone={handleSelectZone}
+          resolvedTheme={resolvedTheme}
+          onToggleTheme={handleToggleTheme}
+          zen={zen}
+          onToggleZen={() => setZen((v) => !v)}
+          onOpenSettings={() => setIsSettingsOpen(true)}
+          minimal={needsOnboarding}
         />
 
-        <div className="flex flex-1 flex-col justify-center py-12 sm:py-16">
+        <div className="flex flex-1 flex-col justify-center py-8 sm:py-12">
           {renderMain()}
         </div>
 
-        {vacation && !isLoading && !error && !needsZoneSetup && (
-          <footer className="flex flex-col gap-6 pb-2">
-            <StatsGrid
-              vacation={vacation}
-              vacations={vacations}
-              yearProgress={yearProgress}
-              roundingMethod={settings.roundingMethod}
-            />
-            {settings.showTimeline && (
-              <YearTimeline
-                vacations={vacations}
-                activeName={vacation.name}
-                now={now}
-              />
-            )}
-            {settings.showZoneCompare && (
-              <ZoneCompare
-                calendar={calendar}
-                currentZone={settings.zone}
-                now={now}
-              />
-            )}
-            <div className="flex flex-wrap items-baseline justify-between gap-4">
-              <ShareBar
-                vacation={vacation}
-                vacations={vacations}
-                progress={truncateToDecimals(progress, 2).replace(".", ",")}
-                timeLeft={compactLabel}
-                zone={settings.zone}
-                schoolYear={schoolYear}
-              />
-              <p className="mono text-[11px] text-[var(--vk-muted)]">
-                <a
-                  href="https://www.data.gouv.fr/datasets/le-calendrier-scolaire/"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="linkish"
-                >
-                  source officielle
-                </a>
-              </p>
-            </div>
-          </footer>
+        {!zen && displayedVacation && !isLoading && !error && !needsOnboarding && (
+          <ShareBar
+            activeView={currentView}
+            onChangeView={setActiveView}
+            showTimeline={settings.showTimeline}
+            showZoneCompare={settings.showZoneCompare}
+            vacation={displayedVacation}
+            vacations={vacations}
+            progress={truncateToDecimals(progress, 2).replace(".", ",")}
+            timeLeft={compactLabel}
+            zone={settings.zone}
+            schoolYear={schoolYear}
+          />
         )}
       </div>
 

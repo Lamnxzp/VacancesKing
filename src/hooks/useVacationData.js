@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { getSchoolYear } from "@/lib/utils.js";
 import {
   applyOverrides,
+  applySchedule,
   decorateVacations,
   fetchSchoolCalendar,
 } from "@/lib/vacations.js";
@@ -33,11 +34,20 @@ export function useVacationData(settings) {
   const vacations = useMemo(() => {
     if (!calendar) return [];
     const zoneVacations = calendar[settings.zone] || [];
+    const scheduled = applySchedule(zoneVacations, settings);
     return decorateVacations(
-      applyOverrides(zoneVacations, settings.vacationOverrides),
+      applyOverrides(scheduled, settings.vacationOverrides),
       schoolYear
     );
-  }, [calendar, settings.zone, settings.vacationOverrides, schoolYear]);
+  }, [
+    calendar,
+    settings.zone,
+    settings.vacationOverrides,
+    settings.schoolWeekdays,
+    settings.departureTime,
+    settings.saturdayEndTime,
+    schoolYear,
+  ]);
 
   return {
     calendar,

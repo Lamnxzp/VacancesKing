@@ -6,7 +6,7 @@ function Field({ id, label, children }) {
     <div className="flex flex-col gap-1">
       <label
         htmlFor={id}
-        className="mono text-[10px] tracking-[0.16em] uppercase text-[#1a1610]/45"
+        className="vk-mono text-[10px] uppercase text-[var(--vk-muted)]"
       >
         {label}
       </label>
@@ -21,7 +21,7 @@ export function TimePicker({ date, setDate }) {
   const secondRef = useRef(null);
 
   return (
-    <div className="flex items-end gap-2">
+    <div className="flex items-end gap-1.5">
       <Field id="hours" label="h">
         <TimePickerInput
           picker="hours"

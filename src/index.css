@@ -1,11 +1,38 @@
 @import "tailwindcss";
 
+:root {
+  --vk-bg: #f5f5f7;
+  --vk-fg: #111114;
+  --vk-muted: rgba(17, 17, 20, 0.56);
+  --vk-faint: rgba(17, 17, 20, 0.28);
+  --vk-glass: rgba(255, 255, 255, 0.55);
+  --vk-glass-hover: rgba(255, 255, 255, 0.78);
+  --vk-glass-border: rgba(17, 17, 20, 0.09);
+  --vk-glass-border-strong: rgba(17, 17, 20, 0.2);
+  --vk-drawer: rgba(248, 248, 250, 0.92);
+  --vk-accent: #2563eb;
+}
+
+[data-theme="dark"] {
+  --vk-bg: #070709;
+  --vk-fg: #f4f4f7;
+  --vk-muted: rgba(244, 244, 247, 0.56);
+  --vk-faint: rgba(244, 244, 247, 0.26);
+  --vk-glass: rgba(18, 18, 22, 0.52);
+  --vk-glass-hover: rgba(28, 28, 34, 0.72);
+  --vk-glass-border: rgba(255, 255, 255, 0.1);
+  --vk-glass-border-strong: rgba(255, 255, 255, 0.24);
+  --vk-drawer: rgba(12, 12, 16, 0.9);
+  --vk-accent: #60a5fa;
+}
+
+html,
 body {
   margin: 0;
-  font-family: "IBM Plex Mono", ui-monospace, "Cascadia Mono", monospace;
+  font-family: "Space Grotesk", -apple-system, BlinkMacSystemFont, sans-serif;
   font-weight: 400;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background-color: var(--vk-bg, #111110);
-  color: var(--vk-fg, #ebe6dc);
+  background-color: var(--vk-bg);
+  color: var(--vk-fg);
 }
