@@ -2,9 +2,7 @@ import { useEffect, useRef } from "react";
 
 const VERTEX_SHADER = `
 attribute vec2 aPos;
-varying vec2 vUv;
 void main() {
-  vUv = aPos * 0.5 + 0.5;
   gl_Position = vec4(aPos, 0.0, 1.0);
 }
 `;
@@ -13,9 +11,9 @@ void main() {
 const FRAGMENT_SHADER = `
 precision highp float;
 
-varying vec2 vUv;
 uniform float uTime;
 uniform vec2 uRes;
+uniform vec2 uView;
 uniform vec2 uPointer;
 uniform float uProgress;
 uniform float uLight;
@@ -61,9 +59,9 @@ float hash(vec2 p) {
 }
 
 void main() {
-  vec2 uv = vUv;
-  float aspect = uRes.x / max(1.0, uRes.y);
-  vec2 p = (uv - 0.5) * vec2(aspect, 1.0);
+  // Normalize by viewport height (uView.y) rather than full canvas height (uRes.y)
+  // so overscroll bleed and taller scrollable views never stretch or zoom the mesh.
+  vec2 p = (gl_FragCoord.xy - 0.5 * uRes) / max(1.0, uView.y);
 
   // Smooth interactive drift with mouse
   p -= uPointer * 0.12;
@@ -176,6 +174,7 @@ export default function ShaderCanvas({
     const posLoc = gl.getAttribLocation(program, "aPos");
     const uTime = gl.getUniformLocation(program, "uTime");
     const uRes = gl.getUniformLocation(program, "uRes");
+    const uView = gl.getUniformLocation(program, "uView");
     const uPointer = gl.getUniformLocation(program, "uPointer");
     const uProgress = gl.getUniformLocation(program, "uProgress");
     const uLight = gl.getUniformLocation(program, "uLight");
@@ -192,6 +191,9 @@ export default function ShaderCanvas({
     const curB = [...initPal[2]];
     let curLight = targetRef.current.isLight ? 1 : 0;
 
+    let viewW = 1;
+    let viewH = 1;
+
     const resize = () => {
       if (lost) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
@@ -199,6 +201,8 @@ export default function ShaderCanvas({
       const cssH = canvas.clientHeight || window.innerHeight;
       const w = Math.max(1, Math.floor(cssW * dpr));
       const h = Math.max(1, Math.floor(cssH * dpr));
+      viewW = Math.max(1, Math.floor(window.innerWidth * dpr));
+      viewH = Math.max(1, Math.floor(window.innerHeight * dpr));
       if (canvas.width !== w || canvas.height !== h) {
         canvas.width = w;
         canvas.height = h;
@@ -234,6 +238,7 @@ export default function ShaderCanvas({
 
       gl.uniform1f(uTime, elapsed);
       gl.uniform2f(uRes, canvas.width, canvas.height);
+      gl.uniform2f(uView, viewW, viewH);
       gl.uniform2f(uPointer, pointer.x, pointer.y);
       gl.uniform1f(uProgress, prog / 100);
       gl.uniform1f(uLight, curLight);
@@ -273,12 +278,10 @@ export default function ShaderCanvas({
     resize();
     kick();
 
-    const ro =
-      typeof ResizeObserver !== "undefined" ? new ResizeObserver(resize) : null;
-    if (ro) ro.observe(canvas);
+    const ro = new ResizeObserver(resize);
+    ro.observe(canvas);
 
     window.addEventListener("resize", resize, { passive: true });
-    window.addEventListener("orientationchange", resize, { passive: true });
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     document.addEventListener("visibilitychange", kick);
     motion.addEventListener("change", kick);
@@ -286,9 +289,8 @@ export default function ShaderCanvas({
 
     return () => {
       cancelAnimationFrame(raf);
-      if (ro) ro.disconnect();
+      ro.disconnect();
       window.removeEventListener("resize", resize);
-      window.removeEventListener("orientationchange", resize);
       window.removeEventListener("pointermove", onPointerMove);
       document.removeEventListener("visibilitychange", kick);
       motion.removeEventListener("change", kick);

@@ -119,28 +119,14 @@ function App() {
 
   useEffect(() => {
     document.documentElement.dataset.theme = resolvedTheme;
-    let edgeHex = resolvedTheme === "dark" ? "#070709" : "#f5f5f7";
-    if (settings.effects && shaderPalette) {
-      const [bg, a, b] = shaderPalette;
-      const rgb =
-        resolvedTheme === "dark"
-          ? bg.map((v, i) => Math.min(1, v + (a[i] + b[i]) * 0.14))
-          : bg;
-      edgeHex = `#${rgb
-        .map((c) =>
-          Math.round(Math.max(0, Math.min(1, c)) * 255)
-            .toString(16)
-            .padStart(2, "0")
-        )
-        .join("")}`;
-    }
-    document.documentElement.style.backgroundColor = edgeHex;
-    document.body.style.backgroundColor = edgeHex;
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
-      meta.setAttribute("content", edgeHex);
+      meta.setAttribute(
+        "content",
+        resolvedTheme === "dark" ? "#070709" : "#f5f5f7"
+      );
     }
-  }, [resolvedTheme, settings.effects, shaderPalette]);
+  }, [resolvedTheme]);
 
   useEffect(() => {
     if (!activeVacation) {
@@ -358,7 +344,11 @@ function App() {
   };
 
   return (
-    <>
+    <main
+      className="vk-stage"
+      data-theme={resolvedTheme}
+      style={{ "--vk-accent": accentColor, colorScheme: resolvedTheme }}
+    >
       <ShaderCanvas
         palette={shaderPalette}
         progress={progress}
@@ -366,58 +356,51 @@ function App() {
         enabled={settings.effects}
       />
 
-      <main
-        className="vk-stage"
-        data-theme={resolvedTheme}
-        data-shader={settings.effects ? "on" : "off"}
-        style={{ "--vk-accent": accentColor, colorScheme: resolvedTheme }}
-      >
-        <div className="vk-safe-shell relative z-10 mx-auto flex min-h-dvh w-full max-w-5xl flex-col">
-          <Header
-            schoolYear={schoolYear}
-            zone={settings.zone}
-            onSelectZone={handleSelectZone}
-            resolvedTheme={resolvedTheme}
-            onToggleTheme={handleToggleTheme}
-            zen={zen}
-            onToggleZen={() => setZen((v) => !v)}
-            onOpenSettings={() => setIsSettingsOpen(true)}
-            minimal={needsOnboarding}
-          />
+      <div className="vk-safe-shell relative z-10 mx-auto flex w-full max-w-5xl flex-col">
+        <Header
+          schoolYear={schoolYear}
+          zone={settings.zone}
+          onSelectZone={handleSelectZone}
+          resolvedTheme={resolvedTheme}
+          onToggleTheme={handleToggleTheme}
+          zen={zen}
+          onToggleZen={() => setZen((v) => !v)}
+          onOpenSettings={() => setIsSettingsOpen(true)}
+          minimal={needsOnboarding}
+        />
 
-          <div className="flex flex-1 flex-col justify-center py-8 sm:py-12">
-            {renderMain()}
-          </div>
-
-          {!zen &&
-            displayedVacation &&
-            !isLoading &&
-            !error &&
-            !needsOnboarding && (
-              <ShareBar
-                activeView={currentView}
-                onChangeView={setActiveView}
-                showTimeline={settings.showTimeline}
-                showZoneCompare={settings.showZoneCompare}
-                vacation={displayedVacation}
-                vacations={vacations}
-                progress={truncateToDecimals(progress, 2).replace(".", ",")}
-                timeLeft={compactLabel}
-                zone={settings.zone}
-                schoolYear={schoolYear}
-              />
-            )}
+        <div className="flex flex-1 flex-col justify-center py-8 sm:py-12">
+          {renderMain()}
         </div>
 
-        <SettingsDialog
-          isOpen={isSettingsOpen}
-          onClose={() => setIsSettingsOpen(false)}
-          vacations={vacations}
-          settings={settings}
-          onSettingChange={updateSetting}
-        />
-      </main>
-    </>
+        {!zen &&
+          displayedVacation &&
+          !isLoading &&
+          !error &&
+          !needsOnboarding && (
+            <ShareBar
+              activeView={currentView}
+              onChangeView={setActiveView}
+              showTimeline={settings.showTimeline}
+              showZoneCompare={settings.showZoneCompare}
+              vacation={displayedVacation}
+              vacations={vacations}
+              progress={truncateToDecimals(progress, 2).replace(".", ",")}
+              timeLeft={compactLabel}
+              zone={settings.zone}
+              schoolYear={schoolYear}
+            />
+          )}
+      </div>
+
+      <SettingsDialog
+        isOpen={isSettingsOpen}
+        onClose={() => setIsSettingsOpen(false)}
+        vacations={vacations}
+        settings={settings}
+        onSettingChange={updateSetting}
+      />
+    </main>
   );
 }
 

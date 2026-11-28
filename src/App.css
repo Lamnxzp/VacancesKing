@@ -1,20 +1,19 @@
+/* Span at least 100lvh so the stage extends behind iOS Safari's translucent
+   top status bar and bottom Liquid Glass address bar. */
 .vk-stage {
   position: relative;
-  min-height: 100vh;
-  min-height: 100dvh;
+  min-height: 100lvh;
   background-color: var(--vk-bg);
   color: var(--vk-fg);
-  overflow-x: clip;
   transition:
     background-color 450ms ease,
     color 450ms ease;
 }
 
-.vk-stage[data-shader="on"] {
-  background-color: transparent;
-}
-
+/* Keep interactive UI inside the unobscured viewport (100svh + safe-area insets)
+   so header/footer clear the Dynamic Island and floating Safari toolbar. */
 .vk-safe-shell {
+  min-height: 100svh;
   padding-top: max(1.5rem, calc(env(safe-area-inset-top, 0px) + 0.5rem));
   padding-bottom: max(1.5rem, calc(env(safe-area-inset-bottom, 0px) + 0.5rem));
   padding-left: max(1.25rem, env(safe-area-inset-left, 0px));
@@ -30,29 +29,24 @@
   }
 }
 
+/* Use position: absolute inside .vk-stage instead of position: fixed: iOS Safari
+   clips fixed layers above the floating bottom bar and below the status bar,
+   whereas in-flow/absolute layers paint edge-to-edge (with -160px top bleed for
+   rubber-band pull-down overscroll). */
 .vk-shader-layer {
-  position: fixed;
-  inset: 0;
+  position: absolute;
+  top: -160px;
+  right: 0;
+  bottom: 0;
+  left: 0;
   z-index: 0;
   pointer-events: none;
 }
 
 .vk-shader-layer canvas {
-  position: absolute;
-  top: calc(-1 * env(safe-area-inset-top, 0px) - 64px);
-  left: calc(-1 * env(safe-area-inset-left, 0px));
-  width: calc(
-    100vw + env(safe-area-inset-left, 0px) + env(safe-area-inset-right, 0px)
-  );
-  height: calc(
-    100vh + env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px) +
-      128px
-  );
-  height: calc(
-    100lvh + env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px) +
-      128px
-  );
   display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .vk-mono {
