@@ -2,7 +2,9 @@ import { useEffect, useRef } from "react";
 
 const VERTEX_SHADER = `
 attribute vec2 aPos;
+varying vec2 vUv;
 void main() {
+  vUv = aPos * 0.5 + 0.5;
   gl_Position = vec4(aPos, 0.0, 1.0);
 }
 `;
@@ -11,9 +13,9 @@ void main() {
 const FRAGMENT_SHADER = `
 precision highp float;
 
+varying vec2 vUv;
 uniform float uTime;
 uniform vec2 uRes;
-uniform vec2 uView;
 uniform vec2 uPointer;
 uniform float uProgress;
 uniform float uLight;
@@ -59,9 +61,9 @@ float hash(vec2 p) {
 }
 
 void main() {
-  // Normalize by viewport height (uView.y) rather than full canvas height (uRes.y)
-  // so overscroll bleed and taller scrollable views never stretch or zoom the mesh.
-  vec2 p = (gl_FragCoord.xy - 0.5 * uRes) / max(1.0, uView.y);
+  vec2 uv = vUv;
+  float aspect = uRes.x / max(1.0, uRes.y);
+  vec2 p = (uv - 0.5) * vec2(aspect, 1.0);
 
   // Smooth interactive drift with mouse
   p -= uPointer * 0.12;
@@ -174,7 +176,6 @@ export default function ShaderCanvas({
     const posLoc = gl.getAttribLocation(program, "aPos");
     const uTime = gl.getUniformLocation(program, "uTime");
     const uRes = gl.getUniformLocation(program, "uRes");
-    const uView = gl.getUniformLocation(program, "uView");
     const uPointer = gl.getUniformLocation(program, "uPointer");
     const uProgress = gl.getUniformLocation(program, "uProgress");
     const uLight = gl.getUniformLocation(program, "uLight");
@@ -191,28 +192,9 @@ export default function ShaderCanvas({
     const curB = [...initPal[2]];
     let curLight = targetRef.current.isLight ? 1 : 0;
 
-    let viewW = 1;
-    let viewH = 1;
-
-    const resize = () => {
-      if (lost) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      const cssW = canvas.clientWidth || window.innerWidth;
-      const cssH = canvas.clientHeight || window.innerHeight;
-      const w = Math.max(1, Math.floor(cssW * dpr));
-      const h = Math.max(1, Math.floor(cssH * dpr));
-      viewW = Math.max(1, Math.floor(window.innerWidth * dpr));
-      viewH = Math.max(1, Math.floor(window.innerHeight * dpr));
-      if (canvas.width !== w || canvas.height !== h) {
-        canvas.width = w;
-        canvas.height = h;
-      }
-      gl.viewport(0, 0, canvas.width, canvas.height);
-    };
-
     const startTs = performance.now();
 
-    const renderFrame = (now) => {
+    const renderFrame = (now, step = true) => {
       if (lost) return;
       const elapsed = motion.matches ? 2.0 : (now - startTs) * 0.001;
 
@@ -221,15 +203,17 @@ export default function ShaderCanvas({
         progress: prog,
         isLight: light,
       } = targetRef.current;
-      const lerp = 0.05;
-      for (let i = 0; i < 3; i++) {
-        curBg[i] += (tgt[0][i] - curBg[i]) * lerp;
-        curA[i] += (tgt[1][i] - curA[i]) * lerp;
-        curB[i] += (tgt[2][i] - curB[i]) * lerp;
+      if (step) {
+        const lerp = 0.05;
+        for (let i = 0; i < 3; i++) {
+          curBg[i] += (tgt[0][i] - curBg[i]) * lerp;
+          curA[i] += (tgt[1][i] - curA[i]) * lerp;
+          curB[i] += (tgt[2][i] - curB[i]) * lerp;
+        }
+        curLight += ((light ? 1 : 0) - curLight) * lerp;
+        pointer.x += (pointer.tx - pointer.x) * 0.05;
+        pointer.y += (pointer.ty - pointer.y) * 0.05;
       }
-      curLight += ((light ? 1 : 0) - curLight) * lerp;
-      pointer.x += (pointer.tx - pointer.x) * 0.05;
-      pointer.y += (pointer.ty - pointer.y) * 0.05;
 
       gl.useProgram(program);
       gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
@@ -238,7 +222,6 @@ export default function ShaderCanvas({
 
       gl.uniform1f(uTime, elapsed);
       gl.uniform2f(uRes, canvas.width, canvas.height);
-      gl.uniform2f(uView, viewW, viewH);
       gl.uniform2f(uPointer, pointer.x, pointer.y);
       gl.uniform1f(uProgress, prog / 100);
       gl.uniform1f(uLight, curLight);
@@ -247,6 +230,22 @@ export default function ShaderCanvas({
       gl.uniform3fv(uColorB, curB);
 
       gl.drawArrays(gl.TRIANGLES, 0, 6);
+    };
+
+    const resize = () => {
+      if (lost) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const w = Math.max(1, Math.floor(window.innerWidth * dpr));
+      const h = Math.max(1, Math.floor(window.innerHeight * dpr));
+      const resized = canvas.width !== w || canvas.height !== h;
+      if (resized) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      if (resized && !document.hidden) {
+        renderFrame(performance.now(), false);
+      }
     };
 
     const loop = (now) => {
@@ -278,9 +277,6 @@ export default function ShaderCanvas({
     resize();
     kick();
 
-    const ro = new ResizeObserver(resize);
-    ro.observe(canvas);
-
     window.addEventListener("resize", resize, { passive: true });
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     document.addEventListener("visibilitychange", kick);
@@ -289,7 +285,6 @@ export default function ShaderCanvas({
 
     return () => {
       cancelAnimationFrame(raf);
-      ro.disconnect();
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointermove", onPointerMove);
       document.removeEventListener("visibilitychange", kick);
