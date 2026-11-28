@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useMemo } from "react";
 import { Popover, PopoverButton, PopoverPanel } from "@headlessui/react";
 import { DayPicker } from "react-day-picker";
 import { fr } from "date-fns/locale";
@@ -20,18 +20,9 @@ export function DateTimePicker({
   startMonth,
   endMonth,
 }) {
-  const [date, setDate] = useState(value ? new Date(value) : undefined);
-
-  useEffect(() => {
-    if (!value) {
-      setDate(undefined);
-      return;
-    }
-    setDate(new Date(value));
-  }, [value]);
+  const date = useMemo(() => (value ? new Date(value) : undefined), [value]);
 
   const emit = (next) => {
-    setDate(next);
     if (onChange) onChange(next ? next.toISOString() : null);
   };
 

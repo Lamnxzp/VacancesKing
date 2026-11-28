@@ -6,7 +6,19 @@ import {
   shortVacationName,
 } from "@/lib/vacations.js";
 
-const MONTHS = ["Sept", "Oct", "Nov", "Déc", "Jan", "Fév", "Mar", "Avr", "Mai", "Juin", "Juil"];
+const MONTHS = [
+  "Sept",
+  "Oct",
+  "Nov",
+  "Déc",
+  "Jan",
+  "Fév",
+  "Mar",
+  "Avr",
+  "Mai",
+  "Juin",
+  "Juil",
+];
 
 function statusOf(vacation, now) {
   if (now >= vacation.end) return "past";
@@ -44,7 +56,10 @@ export default function YearTimeline({
   if (!vacations.length) return null;
 
   return (
-    <section className="vk-reveal flex w-full flex-col gap-6" aria-label="Année scolaire">
+    <section
+      className="vk-reveal flex w-full flex-col gap-6"
+      aria-label="Année scolaire"
+    >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-3xl font-semibold tracking-tight text-[var(--vk-fg)] sm:text-4xl">
           Année {schoolYear}
@@ -72,9 +87,7 @@ export default function YearTimeline({
                 style={{
                   left: `${left}%`,
                   width: `${width}%`,
-                  backgroundColor: isActive
-                    ? "var(--vk-fg)"
-                    : "var(--vk-fg)",
+                  backgroundColor: isActive ? "var(--vk-fg)" : "var(--vk-fg)",
                   opacity: status === "past" ? 0.2 : isActive ? 0.9 : 0.45,
                 }}
                 className="absolute top-2 bottom-2 cursor-pointer rounded-md transition-opacity hover:opacity-100 focus:outline-none"
@@ -120,9 +133,10 @@ export default function YearTimeline({
                     <span
                       className="h-2 w-2 shrink-0 rounded-full"
                       style={{
-                        backgroundColor: isActive || isSelected
-                          ? "var(--vk-fg)"
-                          : "var(--vk-faint)",
+                        backgroundColor:
+                          isActive || isSelected
+                            ? "var(--vk-fg)"
+                            : "var(--vk-faint)",
                       }}
                     />
                     <span className="truncate text-base font-medium text-[var(--vk-fg)] group-hover:translate-x-0.5 transition-transform">
@@ -139,7 +153,9 @@ export default function YearTimeline({
                     </span>
                     <span
                       className={`w-20 text-right ${
-                        isActive ? "text-[var(--vk-fg)]" : "text-[var(--vk-muted)]"
+                        isActive
+                          ? "text-[var(--vk-fg)]"
+                          : "text-[var(--vk-muted)]"
                       }`}
                     >
                       {status === "past"

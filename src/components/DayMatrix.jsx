@@ -47,8 +47,7 @@ export default function DayMatrix({
       const dow = cursor.getDay();
       const holiday = getHolidayName(cursor);
       const isOffDay = !activeDays.includes(dow) || Boolean(holiday);
-      const state =
-        ts < today ? "past" : ts === today ? "today" : "future";
+      const state = ts < today ? "past" : ts === today ? "today" : "future";
       const diffFromEnd = Math.max(
         0,
         Math.round((e.getTime() - ts) / 86400000)
@@ -97,9 +96,7 @@ export default function DayMatrix({
   return (
     <div className="w-full">
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-        <p className="vk-mono text-[11px] text-[var(--vk-muted)]">
-          {caption}
-        </p>
+        <p className="vk-mono text-[11px] text-[var(--vk-muted)]">{caption}</p>
         <p className="vk-mono hidden text-[10px] tracking-[0.14em] uppercase text-[var(--vk-faint)] sm:block">
           1 point = 1 jour
         </p>

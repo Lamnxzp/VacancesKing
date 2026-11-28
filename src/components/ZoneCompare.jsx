@@ -98,9 +98,7 @@ export default function ZoneCompare({
                       {zone}
                     </span>
                     {yours && (
-                      <span
-                        className="h-1.5 w-1.5 rounded-full bg-[var(--vk-fg)]"
-                      />
+                      <span className="h-1.5 w-1.5 rounded-full bg-[var(--vk-fg)]" />
                     )}
                   </div>
 

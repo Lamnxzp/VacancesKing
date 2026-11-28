@@ -1,4 +1,10 @@
-import { Moon, SlidersHorizontal, Sun, Maximize2, Minimize2 } from "lucide-react";
+import {
+  Moon,
+  SlidersHorizontal,
+  Sun,
+  Maximize2,
+  Minimize2,
+} from "lucide-react";
 import { ZONES } from "@/lib/vacations.js";
 
 export default function Header({

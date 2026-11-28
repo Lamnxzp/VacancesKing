@@ -154,7 +154,8 @@ export default function SchedulePicker({
       ? schoolWeekdays
       : DEFAULT_SCHOOL_WEEKDAYS;
   const hasSaturday = days.includes(6);
-  const isOfficial = !hasSaturday && (!departureTime || departureTime === "official");
+  const isOfficial =
+    !hasSaturday && (!departureTime || departureTime === "official");
 
   const activePreset = useMemo(() => {
     const sorted = [...days].sort().join(",");
@@ -168,7 +169,9 @@ export default function SchedulePicker({
   const lastSchoolDayName = useMemo(() => {
     for (const day of [5, 4, 3, 2, 1]) {
       if (days.includes(day)) {
-        return WEEKDAY_ITEMS.find((item) => item.id === day)?.name || "vendredi";
+        return (
+          WEEKDAY_ITEMS.find((item) => item.id === day)?.name || "vendredi"
+        );
       }
     }
     return "vendredi";
@@ -236,9 +239,7 @@ export default function SchedulePicker({
       {/* Departure time */}
       <div className="space-y-3">
         <span className="block text-xs font-medium text-[var(--vk-muted)]">
-          {hasSaturday
-            ? "Fin des cours le samedi"
-            : "Début des vacances"}
+          {hasSaturday ? "Fin des cours le samedi" : "Début des vacances"}
         </span>
 
         {hasSaturday ? (
@@ -282,9 +283,7 @@ export default function SchedulePicker({
                     : "text-[var(--vk-muted)] hover:text-[var(--vk-fg)]"
                 }`}
               >
-                <span className="block text-xs font-medium">
-                  Fin des cours
-                </span>
+                <span className="block text-xs font-medium">Fin des cours</span>
                 <span
                   className={`vk-mono mt-0.5 block text-[10px] ${
                     !isOfficial ? "opacity-75" : "opacity-60"

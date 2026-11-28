@@ -80,9 +80,9 @@ function App() {
 
   const isPreview = Boolean(
     inspectedName &&
-      activeVacation &&
-      displayedVacation &&
-      displayedVacation.name !== activeVacation.name
+    activeVacation &&
+    displayedVacation &&
+    displayedVacation.name !== activeVacation.name
   );
 
   const seasonal = useMemo(
@@ -213,10 +213,12 @@ function App() {
     updateSetting,
   ]);
 
+  const isCurrentlyOnVacation = Boolean(activeVacation?.current);
+
   useEffect(() => {
     if (
       needsOnboarding ||
-      !activeVacation?.current ||
+      !isCurrentlyOnVacation ||
       !settings.effects ||
       celebrated.current ||
       window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -225,7 +227,7 @@ function App() {
     }
     celebrated.current = true;
     return burstConfetti(seasonal.confetti || DEFAULT_THEME.confetti);
-  }, [needsOnboarding, activeVacation?.current, settings.effects, seasonal]);
+  }, [needsOnboarding, isCurrentlyOnVacation, settings.effects, seasonal]);
 
   const handleSelectZone = (zone) => {
     updateSetting("zone", zone);

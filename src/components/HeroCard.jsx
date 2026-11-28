@@ -16,7 +16,10 @@ function VernierProgress({ progress, startLabel, endLabel }) {
 
   return (
     <div className="w-full">
-      <div className="relative flex h-7 w-full items-center justify-between" aria-hidden="true">
+      <div
+        className="relative flex h-7 w-full items-center justify-between"
+        aria-hidden="true"
+      >
         {Array.from({ length: tickCount }, (_, i) => {
           const pct = (i / (tickCount - 1)) * 100;
           const filled = pct <= clamped;
@@ -28,7 +31,13 @@ function VernierProgress({ progress, startLabel, endLabel }) {
               style={{
                 height: isMajor ? "18px" : "10px",
                 backgroundColor: "var(--vk-fg)",
-                opacity: filled ? (isMajor ? 0.95 : 0.72) : isMajor ? 0.24 : 0.14,
+                opacity: filled
+                  ? isMajor
+                    ? 0.95
+                    : 0.72
+                  : isMajor
+                    ? 0.24
+                    : 0.14,
               }}
             />
           );

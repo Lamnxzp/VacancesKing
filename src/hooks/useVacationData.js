@@ -28,13 +28,36 @@ export function useVacationData(settings) {
   }, [schoolYear]);
 
   useEffect(() => {
-    reload();
-  }, [reload]);
+    let cancelled = false;
+    fetchSchoolCalendar(schoolYear)
+      .then((data) => {
+        if (!cancelled) {
+          setCalendar(data);
+          setError(null);
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          console.error("Error fetching vacation data:", err);
+          setError(err.message || "Impossible de charger le calendrier.");
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [schoolYear]);
 
   const vacations = useMemo(() => {
     if (!calendar) return [];
     const zoneVacations = calendar[settings.zone] || [];
-    const scheduled = applySchedule(zoneVacations, settings);
+    const scheduled = applySchedule(zoneVacations, {
+      schoolWeekdays: settings.schoolWeekdays,
+      departureTime: settings.departureTime,
+      saturdayEndTime: settings.saturdayEndTime,
+    });
     return decorateVacations(
       applyOverrides(scheduled, settings.vacationOverrides),
       schoolYear

@@ -140,7 +140,10 @@ export function findZonesMatchingQuery(query) {
       .toLowerCase()
       .normalize("NFD")
       .replace(/[\u0300-\u036f]/g, "");
-    return hay.includes(normalized) || `zone ${zone.toLowerCase()}`.includes(normalized);
+    return (
+      hay.includes(normalized) ||
+      `zone ${zone.toLowerCase()}`.includes(normalized)
+    );
   });
 }
 
@@ -535,8 +538,7 @@ export function countSchoolDays(
 
   // Vacation start day itself: if vacation begins during/after class hours (not 00:00),
   // students still attend class that day (e.g. Saturday morning 12:00 or Friday 17:00)
-  const startsAfterMidnight =
-    toDate.getHours() > 0 || toDate.getMinutes() > 0;
+  const startsAfterMidnight = toDate.getHours() > 0 || toDate.getMinutes() > 0;
   if (startsAfterMidnight && isSchoolDay(endDay)) {
     count += 1;
   }

@@ -30,9 +30,9 @@ git clone https://github.com/Lamnxzp/VacancesKing.git
 # Aller dans le répertoire du projet
 cd VacancesKing
 # Installation des dépendances
-npm install
+pnpm install
 # Démarrage du serveur de développement
-npm run dev
+pnpm dev
 ```
 
 <h2 id="credits">Crédits</h2>
