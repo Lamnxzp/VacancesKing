@@ -1,12 +1,33 @@
 .vk-stage {
   position: relative;
-  min-height: 100svh;
+  min-height: 100vh;
+  min-height: 100dvh;
   background-color: var(--vk-bg);
   color: var(--vk-fg);
   overflow-x: clip;
   transition:
     background-color 450ms ease,
     color 450ms ease;
+}
+
+.vk-stage[data-shader="on"] {
+  background-color: transparent;
+}
+
+.vk-safe-shell {
+  padding-top: max(1.5rem, calc(env(safe-area-inset-top, 0px) + 0.5rem));
+  padding-bottom: max(1.5rem, calc(env(safe-area-inset-bottom, 0px) + 0.5rem));
+  padding-left: max(1.25rem, env(safe-area-inset-left, 0px));
+  padding-right: max(1.25rem, env(safe-area-inset-right, 0px));
+}
+
+@media (min-width: 640px) {
+  .vk-safe-shell {
+    padding-top: max(2rem, calc(env(safe-area-inset-top, 0px) + 0.75rem));
+    padding-bottom: max(2rem, calc(env(safe-area-inset-bottom, 0px) + 0.75rem));
+    padding-left: max(2rem, env(safe-area-inset-left, 0px));
+    padding-right: max(2rem, env(safe-area-inset-right, 0px));
+  }
 }
 
 .vk-shader-layer {
@@ -17,9 +38,21 @@
 }
 
 .vk-shader-layer canvas {
+  position: absolute;
+  top: calc(-1 * env(safe-area-inset-top, 0px) - 64px);
+  left: calc(-1 * env(safe-area-inset-left, 0px));
+  width: calc(
+    100vw + env(safe-area-inset-left, 0px) + env(safe-area-inset-right, 0px)
+  );
+  height: calc(
+    100vh + env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px) +
+      128px
+  );
+  height: calc(
+    100lvh + env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px) +
+      128px
+  );
   display: block;
-  width: 100%;
-  height: 100%;
 }
 
 .vk-mono {

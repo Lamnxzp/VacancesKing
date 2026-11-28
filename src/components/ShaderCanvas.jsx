@@ -195,8 +195,10 @@ export default function ShaderCanvas({
     const resize = () => {
       if (lost) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      const w = Math.max(1, Math.floor(window.innerWidth * dpr));
-      const h = Math.max(1, Math.floor(window.innerHeight * dpr));
+      const cssW = canvas.clientWidth || window.innerWidth;
+      const cssH = canvas.clientHeight || window.innerHeight;
+      const w = Math.max(1, Math.floor(cssW * dpr));
+      const h = Math.max(1, Math.floor(cssH * dpr));
       if (canvas.width !== w || canvas.height !== h) {
         canvas.width = w;
         canvas.height = h;
@@ -210,7 +212,11 @@ export default function ShaderCanvas({
       if (lost) return;
       const elapsed = motion.matches ? 2.0 : (now - startTs) * 0.001;
 
-      const { palette: tgt, progress: prog, isLight: light } = targetRef.current;
+      const {
+        palette: tgt,
+        progress: prog,
+        isLight: light,
+      } = targetRef.current;
       const lerp = 0.05;
       for (let i = 0; i < 3; i++) {
         curBg[i] += (tgt[0][i] - curBg[i]) * lerp;
@@ -267,7 +273,12 @@ export default function ShaderCanvas({
     resize();
     kick();
 
+    const ro =
+      typeof ResizeObserver !== "undefined" ? new ResizeObserver(resize) : null;
+    if (ro) ro.observe(canvas);
+
     window.addEventListener("resize", resize, { passive: true });
+    window.addEventListener("orientationchange", resize, { passive: true });
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     document.addEventListener("visibilitychange", kick);
     motion.addEventListener("change", kick);
@@ -275,7 +286,9 @@ export default function ShaderCanvas({
 
     return () => {
       cancelAnimationFrame(raf);
+      if (ro) ro.disconnect();
       window.removeEventListener("resize", resize);
+      window.removeEventListener("orientationchange", resize);
       window.removeEventListener("pointermove", onPointerMove);
       document.removeEventListener("visibilitychange", kick);
       motion.removeEventListener("change", kick);
